@@ -3,7 +3,21 @@ package gov.fjc.fis.app;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * Provides application-specific utility methods for working with strings in
+ * the FIS application.
+ *
+ * <p>This class supplements general-purpose string utility libraries with
+ * operations whose behavior or formatting is specific to FIS requirements.
+ * All methods are static, and the class cannot be instantiated.</p>
+ *
+ * @author Doug Mitchell
+ */
 public class StringUtils {
+
+    /**
+     * Prevents instantiation of this utility class.
+     */
     private StringUtils() {
     }
 
@@ -68,6 +82,4 @@ public class StringUtils {
         List<String> leading = items.subList(0, items.size() - 1);
         return String.join(delimiter, leading) + delimiter + "and " + items.getLast();
     }
-
-    // Todo: write method to sanitize file names in reportDate
 }
