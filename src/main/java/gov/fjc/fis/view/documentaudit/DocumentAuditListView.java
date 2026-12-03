@@ -11,15 +11,12 @@ import gov.fjc.fis.entity.DocumentAudit;
 import gov.fjc.fis.event.FiscalYearChangeEvent;
 import gov.fjc.fis.service.AppropriationService;
 import gov.fjc.fis.view.main.MainView;
-import gov.fjc.fis.view.search.EntitySearchFragment;
-import io.jmix.core.LoadContext;
 import io.jmix.core.Sort;
 import io.jmix.core.querycondition.Condition;
 import io.jmix.core.querycondition.JpqlCondition;
 import io.jmix.core.querycondition.LogicalCondition;
 import io.jmix.core.session.SessionData;
 import io.jmix.flowui.component.grid.DataGrid;
-import io.jmix.flowui.fragment.FragmentUtils;
 import io.jmix.flowui.kit.action.ActionPerformedEvent;
 import io.jmix.flowui.kit.component.button.JmixButton;
 import io.jmix.flowui.model.CollectionLoader;
@@ -27,11 +24,9 @@ import io.jmix.flowui.view.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.event.EventListener;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.*;
-import java.util.stream.Collectors;
+
+import static gov.fjc.fis.app.FisConstants.*;
 
 
 @Route(value = "document-audit", layout = MainView.class)
@@ -60,12 +55,12 @@ public class DocumentAuditListView extends StandardListView<DocumentAudit> {
             clearCustomSearchParameters();
             String btnId = event.getComponent().getId().get();
             String budgetOrg = switch (btnId) {
-                case "showDiv1Btn" -> "JXXXXXF";
-                case "showDiv2Btn" -> "JXXXXXA";
-                case "showDiv3Btn" -> "JXXXXXD";
-                case "showDiv4Btn" -> "JXXXXXC";
-                case "showDiv5Btn" -> "JXXXXXB";
-                case "showDiv9Btn" -> "JXXMAPP";
+                case "showDiv1Btn" -> ADMINISTRATION_BUDGET_ORG;
+                case "showDiv2Btn" -> EDUCATION_BUDGET_ORG;
+                case "showDiv3Btn" -> EDITORIAL_BUDGET_ORG;
+                case "showDiv4Btn" -> RESEARCH_BUDGET_ORG;
+                case "showDiv5Btn" -> TECHNOLOGY_BUDGET_ORG;
+                case "showDiv9Btn" -> OBBBA_BUDGET_ORG;
                 default -> null;
             };
 
@@ -133,7 +128,6 @@ public class DocumentAuditListView extends StandardListView<DocumentAudit> {
         String hostEntityQuery = "SELECT e FROM fis_DocumentAudit e";
         Sort sort = Sort.by(Sort.Direction.DESC, "processDate");
         documentAuditsDl.setSort(sort);
-
 
         if (documentAuditsDl.getParameter("todayFilterField") != null) {
             customConditions.add(JpqlCondition.create("e.processDate = :todayFilterField", null).skipNullOrEmpty());
