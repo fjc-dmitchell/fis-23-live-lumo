@@ -10,52 +10,54 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.function.Predicate;
 
+import static gov.fjc.fis.app.FisConstants.OBBBA_DIVISION_CODE;
+
 /**
- * used by Budget Request report. Should be static method,not a component. Magic number is an issue.
+ * used by Budget Request report. Should be static method,not a component.
  */
 @Component("fis_CategoryFundTypeAggregator")
 public class CategoryFundTypeAggregator {
 
-    private static final String MANDATORY_DIV = "9";
+//    private static final String OBBBA_DIVISION_CODE = "9";
 
     private final Predicate<ObligationDto> isDiscretionaryOb =
-            o -> !MANDATORY_DIV.equals(o.getDivisionCode());
-    private final Predicate<ObligationDto> isMandatoryOb =
-            o -> MANDATORY_DIV.equals(o.getDivisionCode());
+            o -> !OBBBA_DIVISION_CODE.equals(o.getDivisionCode());
+    private final Predicate<ObligationDto> isObbbaOb =
+            o -> OBBBA_DIVISION_CODE.equals(o.getDivisionCode());
 
     private final Predicate<ActivityProjectionDto> isDiscretionaryProj =
-            p -> !MANDATORY_DIV.equals(p.getDivisionCode());
-    private final Predicate<ActivityProjectionDto> isMandatoryProj =
-            p -> MANDATORY_DIV.equals(p.getDivisionCode());
+            p -> !OBBBA_DIVISION_CODE.equals(p.getDivisionCode());
+    private final Predicate<ActivityProjectionDto> isObbbaProj =
+            p -> OBBBA_DIVISION_CODE.equals(p.getDivisionCode());
 
     private final Predicate<ActivityReimbursementDto> isDiscretionaryReimb =
-            r -> !MANDATORY_DIV.equals(r.getDivisionCode());
-    private final Predicate<ActivityReimbursementDto> isMandatoryReimb =
-            r -> MANDATORY_DIV.equals(r.getDivisionCode());
+            r -> !OBBBA_DIVISION_CODE.equals(r.getDivisionCode());
+    private final Predicate<ActivityReimbursementDto> isObbbaReimb =
+            r -> OBBBA_DIVISION_CODE.equals(r.getDivisionCode());
 
     public void accumulateFundTypes(
             ObjectCategoryDto dto,
             List<ObligationDto> ob,
             List<ActivityProjectionDto> proj,
             List<ActivityReimbursementDto> reimb) {
-        // DISCRETIONARY
+        // DISCRETIONARY (regular appropriation)
         dto.addDiscretionaryObligated(
-                BigDecimalUtils.sumFiltered(ob, isDiscretionaryOb, ObligationDto::getCurrentOneYearObligated));
+                BigDecimalUtils.sum(ob, isDiscretionaryOb, ObligationDto::getCurrentOneYearObligated));
         dto.addDiscretionaryDisbursed(
-                BigDecimalUtils.sumFiltered(ob, isDiscretionaryOb, ObligationDto::getCurrentOneYearDisbursed));
+                BigDecimalUtils.sum(ob, isDiscretionaryOb, ObligationDto::getCurrentOneYearDisbursed));
         dto.addDiscretionaryProjected(
-                BigDecimalUtils.sumFiltered(proj, isDiscretionaryProj, ActivityProjectionDto::getCurrentOneYearAmount));
+                BigDecimalUtils.sum(proj, isDiscretionaryProj, ActivityProjectionDto::getCurrentOneYearAmount));
         dto.addDiscretionaryReimbursed(
-                BigDecimalUtils.sumFiltered(reimb, isDiscretionaryReimb, ActivityReimbursementDto::getCurrentOneYearAmount));
+                BigDecimalUtils.sum(reimb, isDiscretionaryReimb, ActivityReimbursementDto::getCurrentOneYearAmount));
 
-        // MANDATORY
+        // One Big Beautiful Bill Act (OBBBA)
         dto.addMandatoryObligated(
-                BigDecimalUtils.sumFiltered(ob, isMandatoryOb, ObligationDto::getCurrentOneYearObligated));
+                BigDecimalUtils.sum(ob, isObbbaOb, ObligationDto::getCurrentOneYearObligated));
         dto.addMandatoryDisbursed(
-                BigDecimalUtils.sumFiltered(ob, isMandatoryOb, ObligationDto::getCurrentOneYearDisbursed));
+                BigDecimalUtils.sum(ob, isObbbaOb, ObligationDto::getCurrentOneYearDisbursed));
         dto.addMandatoryProjected(
-                BigDecimalUtils.sumFiltered(proj, isMandatoryProj, ActivityProjectionDto::getCurrentOneYearAmount));
+                BigDecimalUtils.sum(proj, isObbbaProj, ActivityProjectionDto::getCurrentOneYearAmount));
         dto.addMandatoryReimbursed(
-                BigDecimalUtils.sumFiltered(reimb, isMandatoryReimb, ActivityReimbursementDto::getCurrentOneYearAmount));
+                BigDecimalUtils.sum(reimb, isObbbaReimb, ActivityReimbursementDto::getCurrentOneYearAmount));
     }
 }
