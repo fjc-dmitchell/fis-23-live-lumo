@@ -70,7 +70,7 @@ public class ActivityProjectionEventListener {
      * <p>
      * After the audit entry is saved, the total projected amount for the affected
      * {@link Activity} is recalculated using
-     * {@link ActivityProjectionService#sumProjections(Activity)} and persisted to
+     * {@link ActivityProjectionService#fetchProjectionTotal(Activity)} and persisted to
      * the activity record.
      * </p>
      *
@@ -124,7 +124,7 @@ public class ActivityProjectionEventListener {
             activity = dataManager.load(activityId).one();
         }
 
-        activity.setProjectedAmount(activityProjectionService.sumProjections(activity));
+        activity.setProjectedAmount(activityProjectionService.fetchProjectionTotal(activity));
         dataManager.saveWithoutReload(activity);
     }
 }

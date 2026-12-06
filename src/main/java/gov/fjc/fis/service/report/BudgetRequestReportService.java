@@ -56,7 +56,7 @@ public class BudgetRequestReportService {
 //        var activities = activityService.getBiFiscalActivityDtos(appropriation);
         var activities = activityService.getBiFiscalActivityDtos(appropriation);
         var obligations = obligationService.getObligationDtos(appropriation, activities);
-        var projections = activityProjectionService.getProjectionDtos(appropriation, activities, false);
+        var projections = activityProjectionService.fetchProjectionDtos(appropriation, activities, false);
         var reimbursements = activityReimbursementService.getReimbursementDtos(appropriation, activities);
         activityService.updateActivityAmounts(activities, obligations, projections, reimbursements);
 
@@ -90,7 +90,7 @@ public class BudgetRequestReportService {
         var appropriationSpendingAuthority = appropriationService.getSpendingAuthority(priorAppropriation);
         BigDecimal authority = appropriationSpendingAuthority.getValue("two_year_total");
         var twoYearActivitiesInCurrentYear = activityService.getTwoYearActivitiesHeldInFiscalYear(priorAppropriation);
-        return authority.subtract(activityProjectionService.sumProjections(twoYearActivitiesInCurrentYear))
+        return authority.subtract(activityProjectionService.fetchProjectionTotal(twoYearActivitiesInCurrentYear))
                 .subtract(obligationService.sumObligations(twoYearActivitiesInCurrentYear))
                 .add(activityReimbursementService.sumReimbursements(twoYearActivitiesInCurrentYear));
     }

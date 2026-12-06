@@ -61,7 +61,7 @@ public class ActivityEventListener {
         if (!event.isNewEntity()) {
             Activity activity = event.getEntity();
             activity.setObligatedAmount(obligationService.sumObligations(activity));
-            activity.setProjectedAmount(projectionService.sumProjections(activity));
+            activity.setProjectedAmount(projectionService.fetchProjectionTotal(activity));
             activity.setReimbursedAmount(reimbursementService.sumReimbursements(activity));
         }
     }

@@ -47,8 +47,8 @@ public class DivisionBalancesReportService {
 
         var divisions = divisionService.fetchAppropriationDivisions(appropriation);
         var divisionAllocations = divisionAllocationService.sumDivisionAllocations(divisions);
-        var oneYearProjections = activityProjectionService.sumActivityProjections(divisions, oneYearFund);
-        var twoYearProjections = activityProjectionService.sumActivityProjections(divisions, twoYearFund);
+        var oneYearProjections = activityProjectionService.fetchDivisionProjectionTotals(divisions, oneYearFund);
+        var twoYearProjections = activityProjectionService.fetchDivisionProjectionTotals(divisions, twoYearFund);
         var oneYearReimbursements = activityReimbursementService.sumActivityReimbursements(divisions, oneYearFund);
         var twoYearReimbursements = activityReimbursementService.sumActivityReimbursements(divisions, twoYearFund);
         var oneYearObligations = obligationService.sumObligations(divisions, oneYearFund);

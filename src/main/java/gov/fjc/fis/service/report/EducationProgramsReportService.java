@@ -42,7 +42,7 @@ public class EducationProgramsReportService {
 
         var activities = activityService.getBiFiscalActivityDtos(effectiveDivision, branch);
         var obligations = obligationService.getObligationDtos(appropriation, activities);
-        var projections = activityProjectionService.getProjectionDtos(appropriation, activities, false);
+        var projections = activityProjectionService.fetchProjectionDtos(appropriation, activities, false);
         var reimbursements = activityReimbursementService.getReimbursementDtos(appropriation, activities);
         activityService.updateActivityAmounts(activities, obligations, projections, reimbursements);
 

@@ -42,12 +42,12 @@ public class ActivityProjectionFragment extends Fragment<VerticalLayout> {
         switch (hostEntity.getClass().getSimpleName()) {
             case "Category":
                 var category = (ObjectCategory) hostEntity;
-                projections = activityProjectionService.getActivitiesByProjectionMoc((ObjectCategory) hostEntity);
+                projections = activityProjectionService.fetchProjectionsByObjectCategory((ObjectCategory) hostEntity);
                 activityProjectionsDataGrid.setEmptyStateText("There are no open projections for ".concat(category.getTitleAndCode()));
                 break;
             case "ObjectClass":
                 var objectClass = (ObjectClass) hostEntity;
-                projections = activityProjectionService.getActivitiesByProjectionBoc((ObjectClass) hostEntity);
+                projections = activityProjectionService.fetchProjectionsByObjectClass((ObjectClass) hostEntity);
                 activityProjectionsDataGrid.setEmptyStateText("There are no open projections for ".concat(objectClass.getTitleAndCode()));
                 break;
         }

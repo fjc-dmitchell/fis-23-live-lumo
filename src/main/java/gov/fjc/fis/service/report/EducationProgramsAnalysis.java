@@ -89,7 +89,7 @@ public class EducationProgramsAnalysis {
 
             // for self-service reporting, rewrite to provide aggregations by activity (memory issue)
             var obligations = obligationService.getObligationDtos(appropriation, activities);
-            var projections = activityProjectionService.getProjectionDtos(appropriation, activities, false);
+            var projections = activityProjectionService.fetchProjectionDtos(appropriation, activities, false);
             var reimbursements = activityReimbursementService.getReimbursementDtos(appropriation, activities);
             activityService.updateActivityAmounts(activities, obligations, projections, reimbursements);
 
@@ -205,8 +205,8 @@ public class EducationProgramsAnalysis {
             for (var activity : activities) {
                 activity.setTravelObligated(obligationService.sumObligations(activity, true));
                 activity.setNonTravelObligated(obligationService.sumObligations(activity, false));
-                activity.setTravelProjected(activityProjectionService.sumProjections(activity, true));
-                activity.setNonTravelProjected(activityProjectionService.sumProjections(activity, false));
+                activity.setTravelProjected(activityProjectionService.fetchProjectionTotal(activity, true));
+                activity.setNonTravelProjected(activityProjectionService.fetchProjectionTotal(activity, false));
 
                 if (!activity.getBranchTitleAndCode().equals(lastBranch)) {
                     activityDtos = new ArrayList<>();
