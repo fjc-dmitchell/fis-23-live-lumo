@@ -12,6 +12,9 @@ import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static gov.fjc.fis.app.ObjectCategoryAggregator.accumulateFundTypes;
+import static gov.fjc.fis.app.ObjectCategoryAggregator.accumulateAmounts;
+
 @Component("fis_BudgetRequestReportService")
 public class BudgetRequestReportService {
 
@@ -24,8 +27,6 @@ public class BudgetRequestReportService {
     private final ObjectClassService objectClassService;
     private final ObjectCategoryService objectCategoryService;
     private final AppropriationService appropriationService;
-    private final CategoryFundTypeAggregator categoryFundTypeAggregator;
-    private final CategoryAmountAggregator categoryAmountAggregator;
 
     public BudgetRequestReportService(DataManager dataManager,
                                       AppropriationService appropriationService,
@@ -35,9 +36,7 @@ public class BudgetRequestReportService {
                                       ActivityService activityService,
                                       ActivityProjectionService activityProjectionService,
                                       ActivityReimbursementService activityReimbursementService,
-                                      ObligationService obligationService,
-                                      CategoryFundTypeAggregator categoryFundTypeAggregator,
-                                      CategoryAmountAggregator categoryAmountAggregator) {
+                                      ObligationService obligationService) {
         this.dataManager = dataManager;
         this.appropriationService = appropriationService;
         this.objectCategoryService = objectCategoryService;
@@ -47,8 +46,6 @@ public class BudgetRequestReportService {
         this.activityProjectionService = activityProjectionService;
         this.activityReimbursementService = activityReimbursementService;
         this.obligationService = obligationService;
-        this.categoryFundTypeAggregator = categoryFundTypeAggregator;
-        this.categoryAmountAggregator = categoryAmountAggregator;
     }
 
     public BudgetRequestReportData generateReportData(Appropriation appropriation) {
@@ -179,10 +176,10 @@ public class BudgetRequestReportService {
 
 
             // === AGGREGATE AMOUNTS ===
-            categoryAmountAggregator.accumulateAmounts(dto, ob, proj, reimb);
+            accumulateAmounts(dto, ob, proj, reimb);
 
             // === DISCRETIONARY / MANDATORY ===
-            categoryFundTypeAggregator.accumulateFundTypes(dto, ob, proj, reimb);
+            accumulateFundTypes(dto, ob, proj, reimb);
 
         }
 
