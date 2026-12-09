@@ -141,5 +141,5 @@ public final class FisConstants {
     /**
      * JPQL pattern matching major object category codes for personnel expenses ({@value})
      */
-    public static final String MOC_PERSONNEL_GENERIC_CODE = "1%";
+    public static final String PERSONNEL_GENERIC_CODE = "1%";
 }

@@ -44,11 +44,11 @@
                         </hbox>
                         <hbox width="6em">
                             <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="documentType"
-                                            labelPosition="TOP" width="6em"/>
-
+                                            labelPosition="TOP" width="6em" label="DocType"/>
                             <propertyFilter dataLoader="documentsDl" operation="STARTS_WITH" property="documentNumber"
                                             label="DIN starts with" width="8em"/>
-                            <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="budgetObjectClass" width="6em"/>
+                            <propertyFilter dataLoader="documentsDl" operation="STARTS_WITH" property="budgetObjectClass"
+                                            width="8em" label="BOC starts with"/>
                             <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="documentDate"
                                             operationEditable="true" width="13em"/>
                             <propertyFilter dataLoader="documentsDl" operation="GREATER" property="amount" width="12em"
@@ -69,24 +69,26 @@
                         <details opened="false" summaryText="Less common filters">
                             <hbox>
                                 <propertyFilter dataLoader="documentsDl" operation="CONTAINS" property="fundCode"
-                                                width="7em"/>
+                                                width="10em"/>
                                 <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="taxId"
                                                 width="8em"/>
                                 <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="taxIdType"
                                                 width="8em"/>
-                                <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="addressCode"
-                                                width="8em"/>
                                 <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="vendorCode"
                                                 width="8em"/>
+                                <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="addressCode"
+                                                width="8em"/>
                                 <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="lineNumber"
-                                                width="5em"/>
+                                                width="8em"/>
                             </hbox>
                             <hbox>
                                 <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="costOrg"/>
-                                <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="documentCreationDate"
+                                <propertyFilter dataLoader="documentsDl" operation="EQUAL"
+                                                property="documentCreationDate"
                                                 width="13em"
                                                 operationEditable="true"/>
-                                <propertyFilter dataLoader="documentsDl" operation="CONTAINS" property="lastModifiedBy"/>
+                                <propertyFilter dataLoader="documentsDl" operation="CONTAINS"
+                                                property="lastModifiedBy"/>
                                 <propertyFilter dataLoader="documentsDl" operation="EQUAL" property="fjc" width="5em"/>
                             </hbox>
                             <hbox>
@@ -123,7 +125,8 @@
                   width="100%"
                   minHeight="20em"
                   dataContainer="documentsDc"
-                  columnReorderingAllowed="true" themeNames="column-borders compact row-stripes" selectionMode="SINGLE">
+                  columnReorderingAllowed="true" themeNames="column-borders compact row-stripes" selectionMode="SINGLE"
+                  aggregatable="true">
             <actions>
                 <action id="create" type="list_create"/>
                 <action id="edit" type="list_edit"/>
@@ -131,35 +134,84 @@
                 <action id="remove" type="list_remove"/>
             </actions>
             <columns resizable="true">
-                <column property="documentType"/>
-                <column property="fundCode"/>
+                <column property="documentType" header="DocType"/>
+                <column property="fundCode" header="Fund"/>
                 <column property="bfyString" width="135px"/>
                 <column property="budgetOrg" width="120px"/>
                 <column property="documentNumber" width="175px"/>
-                <column property="budgetObjectClass"/>
+                <column property="budgetObjectClass" header="BOC"/>
                 <column property="title" width="450px"/>
                 <column property="vendorName" width="570px"/>
                 <column property="project"/>
                 <column property="documentDate" textAlign="END" width="150px"/>
-                <column property="amount" textAlign="END" width="150px"/>
-                <column property="closedAmount" textAlign="END" width="150px"/>
-                <column property="expendedAmount" textAlign="END" width="160px"/>
+                <column property="amount" textAlign="END" width="150px">
+                    <numberRenderer numberFormat="#,##0.00"/>
+                    <aggregation type="SUM" cellTitle="Total amount for documents shown in grid">
+                        <formatter>
+                            <number format="#,##0.00"/>
+                        </formatter>
+                    </aggregation>
+                </column>
+                <column property="closedAmount" textAlign="END" width="150px">
+                    <numberRenderer numberFormat="#,##0.00"/>
+                    <aggregation type="SUM" cellTitle="Total closed amount for documents shown in grid">
+                        <formatter>
+                            <number format="#,##0.00"/>
+                        </formatter>
+                    </aggregation>
+                </column>
+                <column property="expendedAmount" textAlign="END" width="160px">
+                    <numberRenderer numberFormat="#,##0.00"/>
+                    <aggregation type="SUM" cellTitle="Total expended for documents shown in grid">
+                        <formatter>
+                            <number format="#,##0.00"/>
+                        </formatter>
+                    </aggregation>
+                </column>
                 <column property="travelStartDate" textAlign="END" width="150px"/>
                 <column property="travelEndDate" textAlign="END" width="150px"/>
-                <column property="lineNumber" width="90px" textAlign="END"/>
+                <column property="lineNumber" width="90px" textAlign="END" header="Line No."/>
                 <column property="closedDate" textAlign="END" width="130px"/>
                 <column property="taxId" width="130px"/>
                 <column property="taxIdType" width="125px"/>
+                <column property="vendorCode" width="130px"/>
                 <column property="addressCode" width="130px"/>
-                <column property="vendorCode"/>
                 <column property="costOrg"/>
-                <column property="documentCreationDate" textAlign="END"/>
+                <column property="documentCreationDate" textAlign="END" header="Create Date" width="150px"/>
                 <column property="lastModifiedBy" width="200px"/>
                 <column property="fjc"/>
-                <column property="orderedAmount" textAlign="END" width="160px"/>
-                <column property="outstandingAmount" textAlign="END" width="165px"/>
-                <column property="prepaidAmount" textAlign="END" width="160px"/>
-                <column property="refundedAmount" textAlign="END" width="160px"/>
+                <column property="orderedAmount" textAlign="END" width="160px">
+                <numberRenderer numberFormat="#,##0.00"/>
+                <aggregation type="SUM" cellTitle="Total ordered for documents shown in grid">
+                    <formatter>
+                        <number format="#,##0.00"/>
+                    </formatter>
+                </aggregation>
+                </column>
+                <column property="outstandingAmount" textAlign="END" width="165px">
+                    <numberRenderer numberFormat="#,##0.00"/>
+                    <aggregation type="SUM" cellTitle="Total outstanding for documents shown in grid">
+                        <formatter>
+                            <number format="#,##0.00"/>
+                        </formatter>
+                    </aggregation>
+                </column>
+                <column property="prepaidAmount" textAlign="END" width="160px">
+                    <numberRenderer numberFormat="#,##0.00"/>
+                    <aggregation type="SUM" cellTitle="Total prepaid for documents shown in grid">
+                        <formatter>
+                            <number format="#,##0.00"/>
+                        </formatter>
+                    </aggregation>
+                </column>
+                <column property="refundedAmount" textAlign="END" width="160px">
+                    <numberRenderer numberFormat="#,##0.00"/>
+                    <aggregation type="SUM" cellTitle="Total refunded for documents shown in grid">
+                        <formatter>
+                            <number format="#,##0.00"/>
+                        </formatter>
+                    </aggregation>
+                </column>
             </columns>
         </dataGrid>
         <hbox id="lookupActions" visible="false">
