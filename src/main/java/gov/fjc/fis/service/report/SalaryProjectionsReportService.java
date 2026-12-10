@@ -1,6 +1,6 @@
 package gov.fjc.fis.service.report;
 
-import gov.fjc.fis.service.PayPeriodService;
+import gov.fjc.fis.service.PersonnelProjectionService;
 import gov.fjc.fis.entity.Division;
 import gov.fjc.fis.entity.dto.PositionDto;
 import gov.fjc.fis.entity.personnel.PayPeriod;
@@ -17,31 +17,42 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 
 @Component("fis_SalaryProjectionsReportService")
 public class SalaryProjectionsReportService {
-    private final PayPeriodService payPeriodService;
+
+    private static final DateTimeFormatter DATE_FORMATTER =
+            DateTimeFormatter.ofPattern("M/d/yy");
+
+    private static final DecimalFormat PAY_FORMAT =
+            new DecimalFormat("#,##0");
+
+    private final PersonnelProjectionService personnelProjectionService;
 
     private final DataManager dataManager;
 
-    public SalaryProjectionsReportService(PayPeriodService payPeriodService, DataManager dataManager) {
-        this.payPeriodService = payPeriodService;
+    public SalaryProjectionsReportService(PersonnelProjectionService personnelProjectionService, DataManager dataManager) {
+        this.personnelProjectionService = personnelProjectionService;
         this.dataManager = dataManager;
     }
 
-    public SalaryProjectionsReportData generateReportData(Division division, PayPeriod startingPayPeriod,
-                                                          BigDecimal benefitsRate, BigDecimal ficaRate,
-                                                          BigDecimal bonusProjection, int scale) {
+    public SalaryProjectionsReportData generateReportData(Division division,
+                                                          PayPeriod startingPayPeriod,
+                                                          LocalDate endDate,
+                                                          BigDecimal benefitsRate,
+                                                          BigDecimal ficaRate,
+                                                          BigDecimal bonusProjection,
+                                                          int scale) {
 
         var reportData = new SalaryProjectionsReportData(division, startingPayPeriod, benefitsRate, ficaRate);
 
-        var payPeriods = payPeriodService.fetchPayPeriods(startingPayPeriod);
-        var positions = payPeriodService.fetchPositions(division);
+        var payPeriods = personnelProjectionService.fetchPayPeriodsThroughFiscalYearEnd(startingPayPeriod);
+        var positions = personnelProjectionService.fetchPositions(division);
 
         var startDate = startingPayPeriod.getStartDate();
-        var lastDayOfFiscalYear = payPeriodService.getLastDayOfFiscalYear(startingPayPeriod);
-        var numberOfBusinessDays = payPeriodService.businessDaysBetween(startDate, lastDayOfFiscalYear);
+        var lastDayOfFiscalYear = personnelProjectionService.getFiscalYearEndDate(startingPayPeriod);
+//        var lastDayOfFiscalYear = endDate;
+        var numberOfBusinessDays = personnelProjectionService.countBusinessDays(startDate, lastDayOfFiscalYear);
         reportData.setNumberPaidDays(numberOfBusinessDays);
 
         List<PositionDto> positionDtos = new ArrayList<>();
@@ -57,22 +68,12 @@ public class SalaryProjectionsReportService {
             var lumpSum = BigDecimal.ZERO;
             var actionDescription = "";
 
-//            PositionAction mostRecentBeforeStart = position.getActions().stream()
-//                    .filter(a -> a.getEffectiveDate().isBefore(startDate))
-//                    .max(Comparator.comparing(PositionAction::getEffectiveDate))
-//                    .orElse(null);
-//
-//            if (mostRecentBeforeStart != null) {
-//                stdHours = mostRecentBeforeStart.getStdHours();
-//                hourlyRate = mostRecentBeforeStart.getHourlyRt();
-//                actionDescription += formatMessage(mostRecentBeforeStart);
-//            }
-
             for (var payPeriod : payPeriods) {
                 int totalDaysInPayPeriod;
                 int daysBeforeAction = 10;
                 if (payPeriod.getEndDate().isAfter(lastDayOfFiscalYear)) {
-                    totalDaysInPayPeriod = payPeriodService.businessDaysBetween(payPeriod.getStartDate(), lastDayOfFiscalYear);
+                    totalDaysInPayPeriod = personnelProjectionService.countBusinessDays(
+                            payPeriod.getStartDate(), lastDayOfFiscalYear);
                 } else {
                     totalDaysInPayPeriod = 10;
                 }
@@ -98,7 +99,8 @@ public class SalaryProjectionsReportService {
                         if (actionInPeriod.getActionCode().getNatureOfActionCode().startsWith("3")) {
                             tempEffectiveDate = actionInPeriod.getEffectiveDate().plusDays(1);
                         }
-                        daysBeforeAction = payPeriodService.businessDaysBetween(payPeriod.getStartDate(), tempEffectiveDate.minusDays(1));
+                        daysBeforeAction = personnelProjectionService.countBusinessDays(
+                                payPeriod.getStartDate(), tempEffectiveDate.minusDays(1));
                         lumpSum = lumpSum.add(actionInPeriod.getLumpSumPayment());
                         actionDescription += formatMessage(actionInPeriod);
                         System.out.println("There has been an action for: " + position.getName());
@@ -163,9 +165,5 @@ public class SalaryProjectionsReportService {
             stdHoursMessage = ". " + stdHours + " hours";
         }
         return String.format("%s (%s) - $%s%s\n", message, action.getEffectiveDate().format(formatter), df.format(action.getTotalPay()), stdHoursMessage);
-    }
-
-    private BigDecimal scale(Object value, int scale) {
-        return ((BigDecimal) value).setScale(scale, RoundingMode.HALF_UP);
     }
 }
