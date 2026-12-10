@@ -20,9 +20,12 @@
                             metaClass="fis_Appropriation" label="Fiscal Year" width="8em"/>
             <entityComboBox id="divisionSelectorField" itemsContainer="divisionsDc" title="Division"
                             metaClass="fis_Division" label="Division" width="35em" required="true"/>
-            <entityComboBox id="payPeriodField" itemsContainer="payPeriodsDc" required="true"
-                            metaClass="fis_PayPeriod" label="Starting Pay Period" width="8em"/>
-            <numberField id="bonusAmountField" label="Bonus $"/>
+            <hbox>
+                <entityComboBox id="payPeriodField" itemsContainer="payPeriodsDc" required="true"
+                                metaClass="fis_PayPeriod" label="Starting Period" width="9em"/>
+                <datePicker id="endDateField" required="true" label="End Date" width="9em" datatype="date"/>
+            </hbox>
+            <numberField id="bonusAmountField" label="Bonus $" required="true"/>
             <numberField id="ficaRateField" label="FICA Percent"
                          helperText="for Temps, Bonus, Payouts"
                          step="0.1"

@@ -5,7 +5,8 @@ import com.vaadin.flow.component.AbstractField;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.router.Route;
-import gov.fjc.fis.service.PayPeriodService;
+import gov.fjc.fis.app.FrameworkUtils;
+import gov.fjc.fis.service.PersonnelProjectionService;
 import gov.fjc.fis.entity.Appropriation;
 import gov.fjc.fis.entity.Division;
 import gov.fjc.fis.entity.Fund;
@@ -18,6 +19,7 @@ import gov.fjc.fis.service.report.SalaryProjectionsReportService;
 import gov.fjc.fis.view.main.MainView;
 import io.jmix.core.LoadContext;
 import io.jmix.flowui.component.combobox.EntityComboBox;
+import io.jmix.flowui.component.datepicker.TypedDatePicker;
 import io.jmix.flowui.component.radiobuttongroup.JmixRadioButtonGroup;
 import io.jmix.flowui.component.textfield.JmixNumberField;
 import io.jmix.flowui.exception.ValidationException;
@@ -31,6 +33,8 @@ import io.jmix.reportsflowui.runner.UiReportRunner;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Date;
 import java.util.List;
 
 import static gov.fjc.fis.app.ReportUtils.getReportOutputType;
@@ -44,9 +48,6 @@ public class SalaryProjectionsReportView extends StandardView {
     @Autowired
     private UiReportRunner uiReportRunner;
 
-    /**
-     * services
-     */
     @Autowired
     private FundService fundService;
     @Autowired
@@ -54,13 +55,10 @@ public class SalaryProjectionsReportView extends StandardView {
     @Autowired
     private DivisionService divisionService;
     @Autowired
-    private PayPeriodService payPeriodService;
+    private PersonnelProjectionService personnelProjectionService;
     @Autowired
     private SalaryProjectionsReportService salaryProjectionsReportService;
 
-    /**
-     * data containers and data loaders
-     */
     @ViewComponent
     private CollectionLoader<Appropriation> appropriationsDl;
     @ViewComponent
@@ -70,10 +68,7 @@ public class SalaryProjectionsReportView extends StandardView {
     @ViewComponent
     private CollectionLoader<PayPeriod> payPeriodsDl;
 
-    /**
-     * view components
-     */
-//    @ViewComponent
+    //    @ViewComponent
 //    private TypedTextField<String> bfyField;
     @ViewComponent
     private EntityComboBox<Appropriation> bfySelectorField;
@@ -84,6 +79,8 @@ public class SalaryProjectionsReportView extends StandardView {
     @ViewComponent
     private EntityComboBox<PayPeriod> payPeriodField;
     @ViewComponent
+    private TypedDatePicker<Date> endDateField;
+    @ViewComponent
     private JmixNumberField ficaRateField;
     @ViewComponent
     private JmixNumberField benefitsRateField;
@@ -92,16 +89,10 @@ public class SalaryProjectionsReportView extends StandardView {
     @ViewComponent
     private JmixButton executeBtn;
 
-    /**
-     * instance variables
-     */
     private Fund oneYearFund;
     private Appropriation appropriation;
     private PayPeriod currentPayPeriod;
 
-    /**
-     * constants - should be moved elsewhere
-     */
     private final double FICA_RATE = 7.65;
     private final double BENEFIT_RATE = 30.1;
 
@@ -109,7 +100,10 @@ public class SalaryProjectionsReportView extends StandardView {
     public void onInit(final InitEvent event) {
         configurePercentageField(ficaRateField, FICA_RATE);
         configurePercentageField(benefitsRateField, BENEFIT_RATE);
-        currentPayPeriod = payPeriodService.fetchCurrentPayPeriod();
+        currentPayPeriod = personnelProjectionService.fetchCurrentPayPeriod();
+        endDateField.setValue(personnelProjectionService.getFiscalYearEndDate(currentPayPeriod));
+        endDateField.setMin(currentPayPeriod.getStartDate());
+        endDateField.setMax(personnelProjectionService.getFiscalYearEndDate(currentPayPeriod));
     }
 
     private void configurePercentageField(JmixNumberField field, double defaultValue) {
@@ -126,7 +120,7 @@ public class SalaryProjectionsReportView extends StandardView {
             }
         });
 
-        field.addBlurListener(e -> {
+        field.addBlurListener(_ -> {
             Double value = field.getValue();
             if (value != null) {
                 // Round to two decimal places
@@ -155,14 +149,20 @@ public class SalaryProjectionsReportView extends StandardView {
 
     @Install(to = "appropriationsDl", target = Target.DATA_LOADER)
     private List<Appropriation> appropriationsDlLoadDelegate(final LoadContext<Appropriation> loadContext) {
-        return payPeriodService.getAppropriations(appropriation);
+        return personnelProjectionService.fetchAppropriations(appropriation);
     }
 
     @Subscribe("bfySelectorField")
     public void onBfySelectorFieldComponentValueChange(final AbstractField.ComponentValueChangeEvent<EntityComboBox<Appropriation>, Appropriation> event) {
-        appropriation = event.getValue();
-        divisionsDl.load();
+        if (event.getValue() != null) {
+            appropriation = event.getValue();
+        } else {
+            bfySelectorField.setValue(event.getOldValue());
+        }
+        FrameworkUtils.refreshField(divisionsDl, divisionSelectorField, Division::getDivisionCode);
+//        divisionsDl.load();
         payPeriodsDl.load();
+        enableExecuteBtn();
     }
 
 
@@ -176,26 +176,20 @@ public class SalaryProjectionsReportView extends StandardView {
     @Install(to = "payPeriodsDl", target = Target.DATA_LOADER)
     private List<PayPeriod> payPeriodsDlLoadDelegate(final LoadContext<PayPeriod> loadContext) {
         List<PayPeriod> payPeriods;
-        var thisPayPeriod = payPeriodService.fetchCurrentPayPeriod();
-        payPeriods = payPeriodService.getPayPeriods(appropriation, currentPayPeriod);
-        if(payPeriods.contains(thisPayPeriod)) {
+        var thisPayPeriod = personnelProjectionService.fetchCurrentPayPeriod();
+        payPeriods = personnelProjectionService.getPayPeriods(appropriation, currentPayPeriod);
+        if (payPeriods.contains(thisPayPeriod)) {
             payPeriodField.setValue(currentPayPeriod);
         } else {
             payPeriodField.setValue(payPeriods.getFirst());
         }
-//        if (thisPayPeriod.getAppropriation().equals(appropriation)) {
-//            payPeriods = payPeriodService.getPayPeriods(thisPayPeriod);
-//            payPeriodField.setValue(thisPayPeriod);
-//        } else {
-//            payPeriods = payPeriodService.getPayPeriods(appropriation);
-//            payPeriodField.setValue(payPeriods.getFirst());
-//        }
         return payPeriods;
     }
 
     @Subscribe("divisionSelectorField")
     public void onDivisionSelectorFieldComponentValueChange(final AbstractField.ComponentValueChangeEvent<EntityComboBox<Division>, Division> event) {
-        bonusAmountField.setValue(payPeriodService.getBonusProjections(event.getValue()));
+        bonusAmountField.setValue(personnelProjectionService.calculateRemainingBonusProjection(event.getValue()));
+        enableExecuteBtn();
     }
 
     @Install(to = "divisionSelectorField", subject = "itemLabelGenerator")
@@ -204,8 +198,55 @@ public class SalaryProjectionsReportView extends StandardView {
     }
 
     @Subscribe("payPeriodField")
-    public void onPayPeriodFieldComponentValueChange(final AbstractField.ComponentValueChangeEvent<EntityComboBox<PayPeriod>, PayPeriod> event) {
-        executeBtn.setEnabled(event.getValue() != null);
+    public void onPayPeriodFieldComponentValueChange(
+            AbstractField.ComponentValueChangeEvent<EntityComboBox<PayPeriod>, PayPeriod> event) {
+
+        PayPeriod payPeriod = event.getValue();
+
+//        executeBtn.setEnabled(payPeriod != null);
+        enableExecuteBtn();
+
+        if (payPeriod == null) {
+            return;
+        }
+
+        LocalDate fiscalYearEnd = personnelProjectionService.getFiscalYearEndDate(payPeriod);
+
+        if (endDateField.getValue() == null || endDateField.getValue().isBefore(payPeriod.getStartDate())) {
+            endDateField.setValue(fiscalYearEnd);
+        }
+
+        endDateField.setMin(payPeriod.getStartDate());
+    }
+
+    @Subscribe("endDateField")
+    public void onEndDateFieldComponentValueChange(final AbstractField.ComponentValueChangeEvent<TypedDatePicker<Date>, Date> event) {
+        enableExecuteBtn();
+    }
+
+    @Subscribe("bonusAmountField")
+    public void onBonusAmountFieldComponentValueChange(final AbstractField.ComponentValueChangeEvent<JmixNumberField, ?> event) {
+        enableExecuteBtn();
+    }
+
+    @Subscribe("ficaRateField")
+    public void onFicaRateFieldComponentValueChange(final AbstractField.ComponentValueChangeEvent<JmixNumberField, ?> event) {
+        enableExecuteBtn();
+    }
+
+    @Subscribe("benefitsRateField")
+    public void onBenefitsRateFieldComponentValueChange(final AbstractField.ComponentValueChangeEvent<JmixNumberField, ?> event) {
+        enableExecuteBtn();
+    }
+
+    private void enableExecuteBtn() {
+        executeBtn.setEnabled(bfySelectorField.getValue() != null
+                && divisionSelectorField.getValue() != null
+                && payPeriodField.getValue() != null
+                && endDateField.getValue() != null
+                && benefitsRateField.getValue() != null
+                && ficaRateField.getValue() != null
+                && bonusAmountField.getValue() != null);
     }
 
     @Subscribe(id = "cancelBtn", subject = "clickListener")
@@ -217,6 +258,7 @@ public class SalaryProjectionsReportView extends StandardView {
     public void onExecuteBtnClick(final ClickEvent<JmixButton> event) {
         var division = divisionSelectorField.getValue();
         var startingPayPeriod = payPeriodField.getValue();
+        var endDate = endDateField.getValue();
 
         var ficaRate = ficaRateField.getValue();
         var ficaRatePct = ficaRate == null ? BigDecimal.ZERO : BigDecimal.valueOf(ficaRate / 100);
@@ -230,7 +272,7 @@ public class SalaryProjectionsReportView extends StandardView {
         BigDecimal bonusProjection = BigDecimal.valueOf(bonusAmountField.getValue());
 
         var reportData = salaryProjectionsReportService.generateReportData(
-                division, startingPayPeriod, benefitsRatePct, ficaRatePct, bonusProjection, scale);
+                division, startingPayPeriod, endDate, benefitsRatePct, ficaRatePct, bonusProjection, scale);
 
         var reportCode = "salary-projections";
         // added for Jmix 3.0 since .withOutputType no longer overrides uploaded template
