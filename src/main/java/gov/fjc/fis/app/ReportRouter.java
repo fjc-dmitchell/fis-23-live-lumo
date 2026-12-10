@@ -1,6 +1,8 @@
 package gov.fjc.fis.app;
 
 import com.vaadin.flow.component.Unit;
+import gov.fjc.fis.entity.DocumentAudit;
+import gov.fjc.fis.job.jifms.JifmsQueryService;
 import gov.fjc.fis.view.report.budgetrequestreport.BudgetRequestReportView;
 import gov.fjc.fis.view.report.divisionobligationsreport.DivisionObligationsReportView;
 import gov.fjc.fis.view.report.educationbranchreport.EducationBranchReportView;
@@ -12,6 +14,9 @@ import gov.fjc.fis.view.report.statusoffundsreport.StatusOfFundsReportView;
 import io.jmix.flowui.DialogWindows;
 import io.jmix.flowui.component.UiComponentUtils;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
+import java.util.List;
 
 /**
  * Routes report menu actions to their corresponding report parameter views.
@@ -32,9 +37,11 @@ import org.springframework.stereotype.Component;
 @Component("fis_ReportRouter")
 public class ReportRouter {
     private final DialogWindows dialogWindows;
+    private final JifmsQueryService jifmsQueryService;
 
-    public ReportRouter(DialogWindows dialogWindows) {
+    public ReportRouter(DialogWindows dialogWindows, JifmsQueryService jifmsQueryService) {
         this.dialogWindows = dialogWindows;
+        this.jifmsQueryService = jifmsQueryService;
     }
 
     public void openStatusOfFundsReport() {
@@ -67,5 +74,13 @@ public class ReportRouter {
 
     public void openSalaryProjectionsReport() {
         dialogWindows.view(UiComponentUtils.getCurrentView(), SalaryProjectionsReportView.class).open();
+    }
+
+    public void testRejects() {
+        LocalDate processDate = LocalDate.of(2026, 11, 12);
+        List<DocumentAudit> rejectedDocuments = jifmsQueryService.getRejectedDocuments(processDate);
+        rejectedDocuments.forEach(document -> {
+            System.out.println("Rejected document: " + document.getDocumentDocumentNumber());
+        });
     }
 }
