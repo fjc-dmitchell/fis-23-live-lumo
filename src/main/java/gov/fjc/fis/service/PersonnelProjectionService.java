@@ -15,11 +15,29 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-@Component("fis_PayPeriodService")
-public class PayPeriodService {
+/**
+ * Provides data access and calculation utilities used by personnel
+ * projection processes.
+ * <p>
+ * This service supplies pay periods, appropriations, positions, action
+ * codes, and bonus projection data required to perform personnel cost
+ * forecasting and staffing projections. It also provides fiscal-year and
+ * business-day calculations used to determine projection periods and
+ * reporting ranges.
+ * </p>
+ * <p>
+ * The service centralizes personnel projection-related queries and date
+ * calculations to promote consistent forecasting logic throughout the
+ * application.
+ * </p>
+ *
+ * @author Doug Mitchell
+ */
+@Component("fis_PersonnelProjectionService")
+public class PersonnelProjectionService {
     private final DataManager dataManager;
 
-    public PayPeriodService(DataManager dataManager) {
+    public PersonnelProjectionService(DataManager dataManager) {
         this.dataManager = dataManager;
     }
 
@@ -39,7 +57,7 @@ public class PayPeriodService {
      * @param appropriations the appropriations whose budget fiscal years are
      *                       used to identify eligible pay periods
      * @return a list of pay periods associated with the fiscal years represented
-     *         by the specified appropriations
+     * by the specified appropriations
      * @throws NullPointerException if {@code appropriations} is {@code null}
      */
     public List<PayPeriod> getPayPeriods(List<Appropriation> appropriations) {
@@ -78,7 +96,7 @@ public class PayPeriodService {
      * @param currentPayPeriod the current pay period used as a fallback when no
      *                         pay periods are associated with position actions
      * @return a list of pay periods beginning with the earliest pay period
-     *         referenced by a position action
+     * referenced by a position action
      * @throws NullPointerException if {@code currentPayPeriod} is {@code null}
      */
     public List<PayPeriod> fetchPayPeriodsWithPositionActions(PayPeriod currentPayPeriod) {

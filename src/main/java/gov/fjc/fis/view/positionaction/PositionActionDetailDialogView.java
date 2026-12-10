@@ -4,7 +4,7 @@ import com.vaadin.flow.component.AbstractField;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.textfield.BigDecimalField;
 import com.vaadin.flow.router.Route;
-import gov.fjc.fis.service.PayPeriodService;
+import gov.fjc.fis.service.PersonnelProjectionService;
 import gov.fjc.fis.entity.personnel.ActionCode;
 import gov.fjc.fis.entity.personnel.PayPeriod;
 import gov.fjc.fis.entity.personnel.PositionAction;
@@ -32,7 +32,7 @@ public class PositionActionDetailDialogView extends StandardDetailView<PositionA
     @Autowired
     private EntityStates entityStates;
     @Autowired
-    private PayPeriodService payPeriodService;
+    private PersonnelProjectionService personnelProjectionService;
 
     @ViewComponent
     private TypedDatePicker<Date> effectiveDateField;
@@ -57,7 +57,7 @@ public class PositionActionDetailDialogView extends StandardDetailView<PositionA
 
     @Subscribe
     public void onInit(final InitEvent event) {
-        currentPayPeriod = payPeriodService.fetchCurrentPayPeriod();
+        currentPayPeriod = personnelProjectionService.fetchCurrentPayPeriod();
 
         hourlyRtField.addValueChangeListener(this::onHourlyRateChanged);
         totalPayField.addValueChangeListener(this::onTotalPayChanged);
@@ -87,12 +87,12 @@ public class PositionActionDetailDialogView extends StandardDetailView<PositionA
 
     @Install(to = "payPeriodsDl", target = Target.DATA_LOADER)
     private List<PayPeriod> payPeriodsDlLoadDelegate(final LoadContext<PayPeriod> loadContext) {
-        return payPeriodService.getPayPeriods(currentPayPeriod);
+        return personnelProjectionService.fetchPayPeriodsWithPositionActions(currentPayPeriod);
     }
 
     @Install(to = "actionCodesDl", target = Target.DATA_LOADER)
     private List<ActionCode> actionCodesDlLoadDelegate(final LoadContext<ActionCode> loadContext) {
-        return payPeriodService.getActionCodes();
+        return personnelProjectionService.getActionCodes();
     }
 
     @Subscribe("actionField")

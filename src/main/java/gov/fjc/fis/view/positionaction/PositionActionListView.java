@@ -2,7 +2,7 @@ package gov.fjc.fis.view.positionaction;
 
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.router.Route;
-import gov.fjc.fis.service.PayPeriodService;
+import gov.fjc.fis.service.PersonnelProjectionService;
 import gov.fjc.fis.entity.personnel.PositionAction;
 import gov.fjc.fis.view.main.MainView;
 import io.jmix.core.querycondition.Condition;
@@ -31,7 +31,7 @@ public class PositionActionListView extends StandardListView<PositionAction> {
     @ViewComponent
     private CollectionLoader<PositionAction> positionActionsDl;
     @Autowired
-    private PayPeriodService payPeriodService;
+    private PersonnelProjectionService personnelProjectionService;
     @ViewComponent
     private JmixButton showPriorAction;
 
@@ -40,7 +40,7 @@ public class PositionActionListView extends StandardListView<PositionAction> {
     @Subscribe
     public void onBeforeShow(final BeforeShowEvent event) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("M/d/yy");
-        var currentPayPeriod = payPeriodService.fetchCurrentPayPeriod();
+        var currentPayPeriod = personnelProjectionService.fetchCurrentPayPeriod();
         if (currentPayPeriod != null) {
             payPeriodStartDate = currentPayPeriod.getStartDate();
             showPriorAction.setVisible(true);

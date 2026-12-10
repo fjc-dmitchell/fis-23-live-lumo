@@ -1,7 +1,7 @@
 package gov.fjc.fis.view.payperiod;
 
 import com.vaadin.flow.router.Route;
-import gov.fjc.fis.service.PayPeriodService;
+import gov.fjc.fis.service.PersonnelProjectionService;
 import gov.fjc.fis.entity.Appropriation;
 import gov.fjc.fis.entity.personnel.PayPeriod;
 import gov.fjc.fis.event.FiscalYearChangeEvent;
@@ -31,7 +31,7 @@ public class PayPeriodListView extends StandardListView<PayPeriod> {
     @Autowired
     private AppropriationService appropriationService;
     @Autowired
-    private PayPeriodService payPeriodService;
+    private PersonnelProjectionService personnelProjectionService;
     List<Appropriation> fiscalYears;
 
     @Subscribe
@@ -42,7 +42,7 @@ public class PayPeriodListView extends StandardListView<PayPeriod> {
 
     @Install(to = "payPeriodsDl", target = Target.DATA_LOADER)
     private List<PayPeriod> payPeriodsDlLoadDelegate(final LoadContext<PayPeriod> loadContext) {
-        return payPeriodService.getPayPeriods(fiscalYears);
+        return personnelProjectionService.getPayPeriods(fiscalYears);
     }
 
     /**
