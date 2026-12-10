@@ -2,6 +2,7 @@ package gov.fjc.fis.view.position;
 
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.router.Route;
+import gov.fjc.fis.app.FisConstants;
 import gov.fjc.fis.entity.personnel.Position;
 import gov.fjc.fis.view.main.MainView;
 import io.jmix.core.FetchPlan;
@@ -20,6 +21,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import static gov.fjc.fis.app.FisConstants.*;
 
 
 @Route(value = "positions", layout = MainView.class)
@@ -50,11 +53,11 @@ public class PositionListView extends StandardListView<Position> {
 
         String btnId = event.getComponent().getId().get();
         String budgetOrg = switch (btnId) {
-            case "showDiv1Btn", "showDivAct1Btn" -> "JXXXXXF";
-            case "showDiv2Btn", "showDivAct2Btn" -> "JXXXXXA";
-            case "showDiv3Btn", "showDivAct3Btn" -> "JXXXXXD";
-            case "showDiv4Btn", "showDivAct4Btn" -> "JXXXXXC";
-            case "showDiv5Btn", "showDivAct5Btn" -> "JXXXXXB";
+            case "showDiv1Btn", "showDivAct1Btn" -> ADMINISTRATION_BUDGET_ORG;
+            case "showDiv2Btn", "showDivAct2Btn" -> EDUCATION_BUDGET_ORG;
+            case "showDiv3Btn", "showDivAct3Btn" -> EDITORIAL_BUDGET_ORG;
+            case "showDiv4Btn", "showDivAct4Btn" -> RESEARCH_BUDGET_ORG;
+            case "showDiv5Btn", "showDivAct5Btn" -> TECHNOLOGY_BUDGET_ORG;
             default -> null;
         };
 
