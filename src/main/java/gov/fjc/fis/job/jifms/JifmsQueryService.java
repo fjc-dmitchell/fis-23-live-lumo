@@ -3,6 +3,9 @@ package gov.fjc.fis.job.jifms;
 import gov.fjc.fis.entity.*;
 import io.jmix.core.FetchPlan;
 import io.jmix.core.UnconstrainedDataManager;
+import io.jmix.core.entity.KeyValueEntity;
+import io.jmix.core.querycondition.LogicalCondition;
+import io.jmix.core.querycondition.PropertyCondition;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -520,5 +523,24 @@ public class JifmsQueryService {
         }
         newVendor.setActive(true);
         unconstrainedDataManager.saveWithoutReload(newVendor);
+    }
+
+    /**
+     * Retrieves all document audit records whose process status is
+     * {@code REJECTED ("R")} for the specified processing date.
+     *
+     * @param processDate the processing date to query
+     * @return a list of rejected {@link DocumentAudit} records processed on the
+     *         specified date; an empty list if none are found
+     */
+    public List<DocumentAudit> getRejectedDocuments(LocalDate processDate) {
+        return unconstrainedDataManager.load(DocumentAudit.class)
+                .condition(
+                        LogicalCondition.and(
+                                PropertyCondition.equal("processStatus", "R"),
+                                PropertyCondition.equal("processDate", processDate)
+                        )
+                )
+                .list();
     }
 }
