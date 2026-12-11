@@ -23,17 +23,16 @@ public class SalaryProjectionsReportService {
 
     private static final DateTimeFormatter DATE_FORMATTER =
             DateTimeFormatter.ofPattern("M/d/yy");
-
     private static final DecimalFormat PAY_FORMAT =
             new DecimalFormat("#,##0");
-
-    private final PersonnelProjectionService personnelProjectionService;
+    private static final BigDecimal WORK_DAYS_PER_WEEK = BigDecimal.valueOf(5);
 
     private final DataManager dataManager;
+    private final PersonnelProjectionService personnelProjectionService;
 
-    public SalaryProjectionsReportService(PersonnelProjectionService personnelProjectionService, DataManager dataManager) {
-        this.personnelProjectionService = personnelProjectionService;
+    public SalaryProjectionsReportService(DataManager dataManager, PersonnelProjectionService personnelProjectionService) {
         this.dataManager = dataManager;
+        this.personnelProjectionService = personnelProjectionService;
     }
 
     public SalaryProjectionsReportData generateReportData(Division division,
@@ -44,15 +43,15 @@ public class SalaryProjectionsReportService {
                                                           BigDecimal bonusProjection,
                                                           int scale) {
 
-        var reportData = new SalaryProjectionsReportData(division, startingPayPeriod, benefitsRate, ficaRate);
+        var reportData = new SalaryProjectionsReportData(division, startingPayPeriod, endDate, benefitsRate, ficaRate);
 
-        var payPeriods = personnelProjectionService.fetchPayPeriodsThroughFiscalYearEnd(startingPayPeriod);
+//        var payPeriods = personnelProjectionService.fetchPayPeriodsThroughFiscalYearEnd(startingPayPeriod);
+        var payPeriods = personnelProjectionService.fetchPayPeriods(startingPayPeriod, endDate);
         var positions = personnelProjectionService.fetchPositions(division);
 
         var startDate = startingPayPeriod.getStartDate();
-        var lastDayOfFiscalYear = personnelProjectionService.getFiscalYearEndDate(startingPayPeriod);
-//        var lastDayOfFiscalYear = endDate;
-        var numberOfBusinessDays = personnelProjectionService.countBusinessDays(startDate, lastDayOfFiscalYear);
+//        var lastDayOfFiscalYear = personnelProjectionService.getFiscalYearEndDate(startingPayPeriod);
+        var numberOfBusinessDays = personnelProjectionService.countBusinessDays(startDate, endDate);
         reportData.setNumberPaidDays(numberOfBusinessDays);
 
         List<PositionDto> positionDtos = new ArrayList<>();
@@ -71,9 +70,9 @@ public class SalaryProjectionsReportService {
             for (var payPeriod : payPeriods) {
                 int totalDaysInPayPeriod;
                 int daysBeforeAction = 10;
-                if (payPeriod.getEndDate().isAfter(lastDayOfFiscalYear)) {
+                if (payPeriod.getEndDate().isAfter(endDate)) {
                     totalDaysInPayPeriod = personnelProjectionService.countBusinessDays(
-                            payPeriod.getStartDate(), lastDayOfFiscalYear);
+                            payPeriod.getStartDate(), endDate);
                 } else {
                     totalDaysInPayPeriod = 10;
                 }
@@ -91,7 +90,7 @@ public class SalaryProjectionsReportService {
                         .orElse(null);
 
                 if (actionInPeriod != null) {
-                    if (!actionInPeriod.getEffectiveDate().isAfter(lastDayOfFiscalYear)) {
+                    if (!actionInPeriod.getEffectiveDate().isAfter(endDate)) {
                         actionStdHours = actionInPeriod.getStdHours();
                         actionHourlyRate = actionInPeriod.getHourlyRt();
                         var tempEffectiveDate = actionInPeriod.getEffectiveDate();
@@ -150,20 +149,71 @@ public class SalaryProjectionsReportService {
         return reportData;
     }
 
-    private BigDecimal calculatePay(BigDecimal stdHours, BigDecimal hourlyRate, int numberOfDays) {
-        var hoursPerDay = stdHours.divide(BigDecimal.valueOf(5), 6, RoundingMode.HALF_UP);
-        return hoursPerDay.multiply(hourlyRate).multiply(BigDecimal.valueOf(numberOfDays)).setScale(2, RoundingMode.HALF_UP);
+    /**
+     * Calculates the pay associated with a personnel action for a specified
+     * number of workdays.
+     * <p>
+     * The calculation derives a daily number of hours from the employee's
+     * standard weekly hours based on a five-day workweek, then multiplies
+     * the daily hours by the employee's hourly rate and the number of affected
+     * days. The result is rounded to two decimal places using
+     * {@link RoundingMode#HALF_UP}.
+     *
+     * @param standardHours the employee's standard weekly work hours
+     * @param hourlyRate    the employee's hourly pay rate
+     * @param numberOfDays  the number of workdays covered by the action
+     * @return the calculated pay amount for the specified period
+     */
+    private BigDecimal calculatePay(BigDecimal standardHours,
+                                    BigDecimal hourlyRate,
+                                    int numberOfDays) {
+        return standardHours
+                .divide(WORK_DAYS_PER_WEEK, 6, RoundingMode.HALF_UP)
+                .multiply(hourlyRate)
+                .multiply(BigDecimal.valueOf(numberOfDays))
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
+    /**
+     * Formats a personnel action into a human-readable message.
+     * <p>
+     * The message includes the action title, effective date, total pay amount,
+     * and, when applicable, the employee's standard hours for part-time actions.
+     *
+     * <p>Example output:</p>
+     * <pre>
+     * Promotion (1/15/27) - $2,500
+     * Resignation (3/1/27) - $0. 20 hours
+     * </pre>
+     *
+     * @param action the personnel action to format
+     * @return a formatted summary message describing the action
+     */
     private String formatMessage(PositionAction action) {
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("M/d/yy");
-        var message = action.getActionCode().getTitle();
-        DecimalFormat df = new DecimalFormat("#,##0");
-        var stdHours = action.getStdHours();
-        var stdHoursMessage = "";
-        if (stdHours.compareTo(BigDecimal.valueOf(40)) < 0) {
-            stdHoursMessage = ". " + stdHours + " hours";
-        }
-        return String.format("%s (%s) - $%s%s\n", message, action.getEffectiveDate().format(formatter), df.format(action.getTotalPay()), stdHoursMessage);
+        String title = action.getActionCode().getTitle();
+        String effectiveDate = action.getEffectiveDate().format(DATE_FORMATTER);
+        String totalPay = PAY_FORMAT.format(action.getTotalPay());
+        String hoursMessage = getHoursMessage(action.getStdHours());
+
+        return "%s (%s) - $%s%s%n"
+                .formatted(title, effectiveDate, totalPay, hoursMessage);
+    }
+
+    /**
+     * Creates an optional standard-hours message for inclusion in a formatted
+     * personnel action summary.
+     * <p>
+     * An hours message is returned only when the employee's standard work
+     * schedule is less than a full-time 40-hour workweek. Full-time schedules
+     * do not require additional notation and result in an empty string.
+     *
+     * @param standardHours the employee's standard weekly work hours
+     * @return a formatted hours message, or an empty string when the employee
+     * works a full-time schedule
+     */
+    private String getHoursMessage(BigDecimal standardHours) {
+        return standardHours.compareTo(BigDecimal.valueOf(40)) < 0
+                ? ". %s hours".formatted(standardHours)
+                : "";
     }
 }

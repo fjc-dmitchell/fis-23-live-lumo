@@ -482,4 +482,67 @@ public class PersonnelProjectionService {
                 .parameter("lastStartDate", finalPayPeriod.getStartDate())
                 .list();
     }
+
+
+    /**
+     * Validates that the specified date is covered by an existing pay period.
+     * <p>
+     * A pay period is considered to cover the date when the date falls between
+     * the pay period's start date and end date, inclusive. This validation is
+     * performed before attempting to retrieve a range of pay periods to ensure
+     * that the requested end date is represented within the pay period calendar.
+     *
+     * @param endDate the date that must be covered by an existing pay period;
+     *                must not be {@code null}
+     * @throws IllegalArgumentException if no pay period exists whose date range
+     *                                  includes the specified end date
+     */
+    private void validatePayPeriodExistsForDate(LocalDate endDate) {
+        boolean payPeriodExists = dataManager.load(PayPeriod.class)
+                .query("SELECT e FROM fis_PayPeriod e " +
+                        "WHERE :endDate BETWEEN e.startDate AND e.endDate")
+                .parameter("endDate", endDate)
+                .maxResults(1)
+                .optional()
+                .isPresent();
+
+        if (!payPeriodExists) {
+            throw new IllegalArgumentException(
+                    "No pay period exists that covers " + endDate);
+        }
+    }
+
+    /**
+     * Retrieves all pay periods beginning with the specified starting pay period
+     * and ending with the pay period whose start date is on or before the supplied
+     * end date.
+     * <p>
+     * Before retrieving the pay periods, this method verifies that the specified
+     * end date is contained within a valid pay period. This prevents incomplete
+     * results caused by requesting a date that extends beyond the configured pay
+     * period calendar. However, this also assumes that all pay periods between
+     * the starting pay period and the specified end date exist.
+     * <p>
+     * Results are ordered chronologically by pay period start date.
+     *
+     * @param startingPayPeriod the first pay period to include in the result set;
+     *                          must not be {@code null}
+     * @param endDate the ending date used to determine the final pay period to
+     *                retrieve; must be covered by an existing pay period
+     * @return a chronologically ordered list of pay periods whose start dates fall
+     *         between the starting pay period's start date and the specified end
+     *         date, inclusive
+     * @throws IllegalArgumentException if the specified end date is not covered by
+     *                                  an existing pay period
+     */
+    public List<PayPeriod> fetchPayPeriods(PayPeriod startingPayPeriod, LocalDate endDate) {
+        validatePayPeriodExistsForDate(endDate);
+        return dataManager.load(PayPeriod.class)
+                .query("SELECT e FROM fis_PayPeriod  e"
+                        + " WHERE e.startDate BETWEEN :firstStartDate AND :lastStartDate"
+                        + " ORDER BY e.startDate")
+                .parameter("firstStartDate", startingPayPeriod.getStartDate())
+                .parameter("lastStartDate", endDate)
+                .list();
+    }
 }

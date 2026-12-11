@@ -7,7 +7,6 @@ import gov.fjc.fis.entity.personnel.PayPeriod;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import static gov.fjc.fis.app.FisUtilities.*;
@@ -16,7 +15,6 @@ import static gov.fjc.fis.app.DateUtils.*;
 public class SalaryProjectionsReportData {
     private final LocalDateTime reportDateTime;
     private final String divisionTitle;
-    private final String budgetFiscalYear;
     private final LocalDate startDate;
     private final LocalDate endDate;
     private int numberPaidDays;
@@ -25,27 +23,12 @@ public class SalaryProjectionsReportData {
 
     private List<PositionDto> positionDtos;
 
-    public SalaryProjectionsReportData(Division division, PayPeriod startingPayPeriod,
-                                       int numberPaidDays, BigDecimal benefitsRate, BigDecimal ficaRate) {
-        this.divisionTitle = division.getTitle();
-        this.startDate = startingPayPeriod.getStartDate();
-        this.budgetFiscalYear = division.getAppropriation().getBudgetFiscalYear();
-        this.numberPaidDays =numberPaidDays ;
-
-        this.endDate = LocalDate.parse("9/30/" + this.budgetFiscalYear, DateTimeFormatter.ofPattern("M/d/yyyy"));
-        this.benefitsRate = benefitsRate;
-        this.ficaRate = ficaRate;
-        this.reportDateTime = getDateTime();
-    }
-
-    public SalaryProjectionsReportData(Division division, PayPeriod startingPayPeriod,
+    public SalaryProjectionsReportData(Division division, PayPeriod startingPayPeriod, LocalDate endDate,
                                        BigDecimal benefitsRate, BigDecimal ficaRate) {
         this.divisionTitle = division.getTitle();
         this.startDate = startingPayPeriod.getStartDate();
-        this.budgetFiscalYear = division.getAppropriation().getBudgetFiscalYear();
         this.numberPaidDays = 0;
-
-        this.endDate = LocalDate.parse("9/30/" + this.budgetFiscalYear, DateTimeFormatter.ofPattern("M/d/yyyy"));
+        this.endDate = endDate;
         this.benefitsRate = benefitsRate;
         this.ficaRate = ficaRate;
         this.reportDateTime = getDateTime();
