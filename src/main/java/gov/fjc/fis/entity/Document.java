@@ -134,9 +134,15 @@ public class Document {
     @Column(name = "TRAVEL_END_DATE")
     private LocalDate travelEndDate;
 
+    /**
+     * retained for reference only; not used in processing.
+     */
     @Column(name = "EXPENDED_AMOUNT", precision = 19, scale = 2)
     private BigDecimal expendedAmount;
 
+    /**
+     * retained for reference only; not used in processing.
+     */
     @Column(name = "CLOSED_AMOUNT", precision = 19, scale = 2)
     private BigDecimal closedAmount;
 
@@ -147,18 +153,33 @@ public class Document {
     @NotNull
     private String lastModifiedBy;
 
+    /**
+     * FJC special purpose (e.g., blanket purchase orders)
+     */
     @Column(name = "FJC", length = 20)
     private String fjc;
 
+    /**
+     * retained for reference only; not used in processing.
+     */
     @Column(name = "ORDERED_AMOUNT", precision = 19, scale = 2)
     private BigDecimal orderedAmount;
 
+    /**
+     * retained for reference only; not used in processing.
+     */
     @Column(name = "OUTSTANDING_AMOUNT", precision = 19, scale = 2)
     private BigDecimal outstandingAmount;
 
+    /**
+     * retained for reference only; not used in processing.
+     */
     @Column(name = "PREPAID_AMOUNT", precision = 19, scale = 2)
     private BigDecimal prepaidAmount;
 
+    /**
+     * retained for reference only; not used in processing.
+     */
     @Column(name = "REFUNDED_AMOUNT", precision = 19, scale = 2)
     private BigDecimal refundedAmount;
 
