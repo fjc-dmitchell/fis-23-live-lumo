@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns="http://fjc.gov/schema/fis-ui-components"
+           elementFormDefault="qualified"
+           targetNamespace="http://fjc.gov/schema/fis-ui-components"
+           xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:layout="http://jmix.io/schema/flowui/layout">
+
+    <xs:element name="ckEditor">
+        <xs:complexType>
+            <xs:complexContent>
+                <xs:extension base="layout:baseComponent">
+
+                    <!-- Data binding -->
+                    <xs:attribute name="dataContainer" type="xs:string"/>
+                    <xs:attribute name="property" type="xs:string"/>
+
+                    <!-- Common field attributes -->
+                    <xs:attribute name="label" type="xs:string"/>
+                    <xs:attribute name="helperText" type="xs:string"/>
+                    <xs:attribute name="enabled" type="xs:boolean"/>
+                    <xs:attribute name="readOnly" type="xs:boolean"/>
+
+                    <!-- CKEditor configuration -->
+                    <xs:attribute name="preset" default="STANDARD">
+                        <xs:simpleType>
+                            <xs:restriction base="xs:string">
+                                <xs:enumeration value="BASIC"/>
+                                <xs:enumeration value="STANDARD"/>
+                                <xs:enumeration value="FULL"/>
+                                <xs:enumeration value="DOCUMENT"/>
+                                <xs:enumeration value="EMAIL"/>
+                                <xs:enumeration value="NOTION"/>
+                                <xs:enumeration value="COLLABORATIVE"/>
+                            </xs:restriction>
+                        </xs:simpleType>
+                    </xs:attribute>
+
+                    <xs:attribute name="type" default="CLASSIC">
+                        <xs:simpleType>
+                            <xs:restriction base="xs:string">
+                                <xs:enumeration value="CLASSIC"/>
+                                <xs:enumeration value="INLINE"/>
+                                <xs:enumeration value="BALLOON"/>
+                                <xs:enumeration value="DECOUPLED"/>
+                            </xs:restriction>
+                        </xs:simpleType>
+                    </xs:attribute>
+
+                    <xs:attributeGroup ref="layout:hasSize"/>
+                </xs:extension>
+            </xs:complexContent>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>

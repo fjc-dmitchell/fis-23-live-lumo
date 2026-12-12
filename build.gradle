@@ -13,7 +13,7 @@ jmix {
 }
 
 group = 'gov.fjc'
-version = '2.3.23-LIVE-jmix-3.1'
+version = '2.3.26-LIVE-jmix-3.1.1'
 
 repositories {
     mavenCentral()
@@ -26,6 +26,9 @@ repositories {
             username = rootProject['premiumRepoUser']
             password = rootProject['premiumRepoPass']
         }
+    }
+    maven {
+        url = 'https://maven.vaadin.com/vaadin-addons'
     }
 }
 
@@ -69,6 +72,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'com.vaadin:vaadin-dev'
 
+    // version updated 12/2/2026
+    implementation 'com.wontlost:ckeditor-vaadin:6.2.1'
 
     testImplementation('org.springframework.boot:spring-boot-starter-test') {
         exclude group: 'org.junit.vintage', module: 'junit-vintage-engine'
