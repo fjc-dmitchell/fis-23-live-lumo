@@ -11,7 +11,7 @@ import java.time.format.DateTimeFormatter;
  * consistent presentation of dates in reports, exported files, and
  * other user-facing content. It also contains application-specific
  * date constants used by business logic.
- * <p>
+ *
  * @see AuditTextUtils
  *
  * @author Doug Mitchell

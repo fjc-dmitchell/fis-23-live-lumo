@@ -1,3 +1,6 @@
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+
 plugins {
     id 'io.jmix' version '3.1.1'
     id 'java'
@@ -13,7 +16,7 @@ jmix {
 }
 
 group = 'gov.fjc'
-version = '2.3.26-LIVE-jmix-3.1.1'
+version = '2.3.27'
 
 repositories {
     mavenCentral()
@@ -101,4 +104,34 @@ idea {
 vaadin {
     optimizeBundle = false
     productionMode = false
+}
+
+tasks.named('javadoc', Javadoc) {
+    def title = 'Financial Information System (FIS) API'
+    //def subtitle = version
+    def subtitle = "Version ${version}"
+    def templateFile = file('src/javadoc/overview.html')
+    def overviewFile = layout.buildDirectory.file('tmp/javadoc/overview.html').get().asFile
+
+    options.encoding = 'UTF-8'
+    options.docTitle = title
+    options.windowTitle = title
+    options.author = true
+    options.noDeprecated = false
+    options.tags('implNote:a:Implementation Note:')
+    options.overview = overviewFile.path
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+
+    inputs.file(templateFile)
+    outputs.upToDateWhen { false }
+
+    doFirst {
+        def generated = ZonedDateTime.now()
+                .format(DateTimeFormatter.ofPattern('MMMM d, yyyy h:mm a z', Locale.US))
+        overviewFile.parentFile.mkdirs()
+        overviewFile.setText(templateFile.getText('UTF-8')
+                .replace('@subtitle@', subtitle)
+                .replace('@generated@', generated), 'UTF-8')
+    }
 }

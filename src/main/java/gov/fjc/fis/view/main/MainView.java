@@ -38,6 +38,7 @@ import io.jmix.tabbedmode.app.main.StandardTabbedModeMainView;
 import io.jmix.tabbedmode.component.tabsheet.MainTabSheet;
 import io.jmix.tabbedmode.component.workarea.TabbedViewsContainer;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.info.BuildProperties;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -58,6 +59,8 @@ public class MainView extends StandardTabbedModeMainView {
     @Autowired
     private CurrentUserSubstitution currentUserSubstitution;
 
+    @Autowired
+    private BuildProperties buildProperties;
     @Autowired
     private UiEventPublisher uiEventPublisher;
     @Autowired
@@ -80,6 +83,8 @@ public class MainView extends StandardTabbedModeMainView {
     @ViewComponent
     private Div applicationTitlePlaceholder;
     @ViewComponent
+    private H2 applicationTitle;
+    @ViewComponent
     private MessageBundle messageBundle;
     @ViewComponent
     private VerticalLayout messageBox;
@@ -93,6 +98,7 @@ public class MainView extends StandardTabbedModeMainView {
         fetchMessages();
         refreshMessageBox();
         bfyEntry.setTooltipText("Open Appropriations");
+//        bfyEntry.setTooltipText(buildProperties.getVersion());
     }
 
     @Subscribe
@@ -139,7 +145,9 @@ public class MainView extends StandardTabbedModeMainView {
 
     protected Component createApplicationText() {
         H2 h2 = uiComponents.create(H2.class);
-        h2.setText(messageBundle.getMessage("applicationTitle.text"));
+//        h2.setText(messageBundle.getMessage("applicationTitle.text"));
+        h2.setText("FIS "+buildProperties.getVersion());
+        applicationTitle.setText("FIS "+buildProperties.getVersion());
         h2.setClassName("jmix-main-view-title");
         return h2;
     }

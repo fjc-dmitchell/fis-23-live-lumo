@@ -9,6 +9,7 @@
         <item view="fis_SpendingChartDashboardView"
               title="msg://gov.fjc.fis.view.dashboard.spendingchartdashboard/spendingChartDashboardView.title"/>
         <item view="fis_JitfDashboardView" title="msg://gov.fjc.fis.view.dashboard.jitfdashboard/jitfDashboardView.title"/>
+        <item bean="fis_ReportRouter" beanMethod="testRejects" title="Test Rejects" />
     </menu>
     <menu opened="true" id="primary" title="msg://gov.fjc.fis/menu_config.primary.title">
         <item view="fis_Appropriation.list" title="msg://gov.fjc.fis.view.appropriation/appropriationListView.title"/>
