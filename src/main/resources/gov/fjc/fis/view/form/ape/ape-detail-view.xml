@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://apeDetailView.title"
+      focusComponent="form">
+    <data>
+        <instance id="apeDc"
+                  class="gov.fjc.fis.entity.form.Ape">
+            <fetchPlan extends="_base">
+                <property name="division" fetchPlan="_base"/>
+                <property name="branch" fetchPlan="_base"/>
+                <property name="activity" fetchPlan="_base"/>
+                <property name="createdByString"/>
+            </fetchPlan>
+            <loader id="apeDl"/>
+        </instance>
+    </data>
+    <facets>
+        <dataLoadCoordinator auto="true"/>
+    </facets>
+    <actions>
+        <action id="saveCloseAction" type="detail_saveClose"/>
+        <action id="closeAction" type="detail_close"/>
+    </actions>
+    <layout>
+        <tabSheet width="100%">
+            <tab id="programTab" label="Program">
+                <formLayout dataContainer="apeDc">
+                    <formLayout id="form" dataContainer="apeDc">
+                        <responsiveSteps>
+                            <responsiveStep minWidth="0" columns="1" labelsPosition="ASIDE"/>
+                            <responsiveStep minWidth="40em" columns="2" labelsPosition="ASIDE"/>
+                        </responsiveSteps>
+                        <formItem>
+                            <entityPicker id="divisionField" property="division">
+                                <actions>
+                                    <action id="entityLookupAction" type="entity_lookup"/>
+                                    <action id="entityClearAction" type="entity_clear"/>
+                                </actions>
+                            </entityPicker>
+                        </formItem>
+                        <formItem>
+                            <entityPicker id="branchField" property="branch">
+                                <actions>
+                                    <action id="entityLookupAction" type="entity_lookup"/>
+                                    <action id="entityClearAction" type="entity_clear"/>
+                                </actions>
+                            </entityPicker>
+                        </formItem>
+                        <formItem>
+                            <entityPicker id="activityField" property="activity">
+                                <actions>
+                                    <action id="entityLookupAction" type="entity_lookup"/>
+                                    <action id="entityClearAction" type="entity_clear"/>
+                                </actions>
+                            </entityPicker>
+                        </formItem>
+                        <formItem>
+                            <textField id="activityNumberField" property="activityNumber"/>
+                        </formItem>
+                        <formItem>
+                            <textField id="titleField" property="title"/>
+                        </formItem>
+                        <formItem>
+                            <datePicker id="startDateField" property="startDate"/>
+                        </formItem>
+                        <formItem>
+                            <datePicker id="endDateField" property="endDate"/>
+                        </formItem>
+                        <formItem>
+                            <textField id="durationField" property="duration"/>
+                        </formItem>
+                        <formItem>
+                            <textField id="cityField" property="city"/>
+                        </formItem>
+                        <formItem>
+                            <textField id="stateField" property="state"/>
+                        </formItem>
+                        <formItem>
+                            <textField id="programLeaderField" property="programLeader"/>
+                        </formItem>
+                        <formItem>
+                            <textField id="programSupportField" property="programSupport"/>
+                        </formItem>
+                        <formItem>
+                            <textArea id="objectivesField" height="9.5em" property="objectives"/>
+                        </formItem>
+
+                        <formItem>
+                            <textField id="numberParticipantsField" property="numberParticipants"/>
+                        </formItem>
+                        <formItem>
+                            <textField id="numberFacultyField" property="numberFaculty"/>
+                        </formItem>
+
+                    </formLayout>
+                </formLayout>
+            </tab>
+            <tab id="rationaleTab" label="Rationale">
+                <formLayout dataContainer="apeDc">
+                    <formItem>
+                        <hbox>
+                            <checkbox id="complianceField" property="compliance" dataContainer="apeDc"/>
+                            <span text="Program Leader/Support Staff, please check the box to confirm the site and hotel selection are in compliance with the Guide to Judiciary Policy Vol. 19, Chapter 9, §920.20 and §920.30."/>
+                        </hbox>
+                    </formItem>
+                    <formItem>
+                        <textArea id="deliveryRationaleField" height="9.5em" property="deliveryRationale"/>
+                    </formItem>
+                    <formItem>
+                        <textArea id="siteRationaleField" height="9.5em" property="siteRationale"/>
+                    </formItem>
+                </formLayout>
+            </tab>
+            <tab id="fjcCosts" label="FJC Costs">
+                <hbox colspan="4">
+                    <details summaryText="FJC Costs" opened="true" colspan="2">
+                        <formLayout dataContainer="apeDc" colspan="2">
+                            <hbox alignItems="CENTER">
+                                <textField id="fjc_boc_2125_lodgingField" property="fjc_boc_2125_lodging"
+                                           dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.fjc_boc_2125_lodging"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="fjc_boc_2125_travelField" property="fjc_boc_2125_travel"
+                                           dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.fjc_boc_2125_travel"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="fjc_boc_2125_subsistenceField" property="fjc_boc_2125_subsistence"
+                                           dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.fjc_boc_2125_subsistence"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+
+                                <textField id="fjc_boc_2359Field" property="fjc_boc_2359" dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.fjc_boc_2359"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="fjc_boc_2529Field" property="fjc_boc_2529" dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.fjc_boc_2529"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="fjc_boc_2543Field" property="fjc_boc_2543" dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.fjc_boc_2543"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="fjc_boc_2601Field" property="fjc_boc_2601" dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.fjc_boc_2601"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="fjc_boc_2603Field" property="fjc_boc_2603" dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.fjc_boc_2603"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="fjc_boc_otherField" property="fjc_boc_other" dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.fjc_boc_other"/>
+                                <span text=""/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="fjc_boc_other_descriptionField" property="fjc_boc_other_description"
+                                           dataContainer="apeDc"/>
+                                <span text=""/>
+                            </hbox>
+                            <textField id="fjc_totalField" property="fjcTotal"/>
+
+                            <textField id="ape_totalField" property="apeTotal"/>
+                        </formLayout>
+                    </details>
+                    <details summaryText="Sponsor Costs" opened="true" colspan="2">
+                        <formLayout dataContainer="apeDc">
+                            <hbox alignItems="CENTER">
+                                <textField id="sponsor_aoField" property="sponsor_ao" dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.sponsor_ao"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="sponsor_usscField" property="sponsor_ussc" dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.sponsor_ussc"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="sponsor_dojField" property="sponsor_doj" dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.sponsor_doj"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="sponsor_otherField" property="sponsor_other" dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.sponsor_other"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="sponsor_other_descriptionField" property="sponsor_other_description"
+                                           dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.sponsor_other_description"/>
+                            </hbox>
+                            <hbox alignItems="CENTER">
+                                <textField id="sponsor_totalField" property="sponsorTotal" dataContainer="apeDc"/>
+                                <span text="msg://gov.fjc.fis.entity.form/Ape.sponsorTotal"/>
+                            </hbox>
+                        </formLayout>
+                    </details>
+                </hbox>
+            </tab>
+            <tab id="commentsTab" label="Comments">
+                <formLayout dataContainer="apeDc">
+                    <textArea id="apeCommentField" property="apeComment"
+                              colspan="2" label="Comments" minHeight="15em"/>
+                    <textArea id="directorStatementField" minHeight="15em" property="directorStatement"
+                              label="Director's Approval Statement (for programs exceeding $500K)"
+                              colspan="2"/>
+                </formLayout>
+            </tab>
+        </tabSheet>
+
+
+        <p id="createdByString"/>
+        <hbox id="detailActions">
+            <button id="saveAndCloseButton" action="saveCloseAction"/>
+            <button id="closeButton" action="closeAction"/>
+        </hbox>
+    </layout>
+</view>

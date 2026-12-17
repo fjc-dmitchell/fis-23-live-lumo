@@ -91,6 +91,10 @@
         <item bean="fis_EducationProgramsAnalysis" beanMethod="generateCalendarYearReportData"
               title="Program Analysis for Mike"/>
     </menu>
+    <menu id="forms" description="msg://gov.fjc.fis/menu_config.forms.description"
+          title="msg://gov.fjc.fis/menu_config.forms.title" icon="FORM">
+        <item view="fis_Ape.list" title="msg://gov.fjc.fis.view.form.ape/apeListView.title"/>
+    </menu>
     <menu id="application" title="msg://gov.fjc.fis/menu.application.title">
         <item view="fis_User.list" title="msg://gov.fjc.fis.view.user/UserListView.title"/>
         <item view="fis_UserMessage.list" title="msg://gov.fjc.fis.view.usermessage/userMessageListView.title"/>

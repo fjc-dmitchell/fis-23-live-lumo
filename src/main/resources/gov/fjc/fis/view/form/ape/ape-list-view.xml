@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<view xmlns="http://jmix.io/schema/flowui/view"
+      title="msg://apeListView.title"
+      focusComponent="apesDataGrid">
+    <data>
+        <collection id="apesDc"
+                    class="gov.fjc.fis.entity.form.Ape">
+            <fetchPlan extends="_base">
+                <property name="division" fetchPlan="_base"/>
+                <property name="branch" fetchPlan="_base"/>
+                <property name="activity" fetchPlan="_base"/>
+            </fetchPlan>
+            <loader id="apesDl" readOnly="true">
+                <query>
+                    <![CDATA[select e from fis_Ape e]]>
+                </query>
+            </loader>
+        </collection>
+        <collection id="branchesDc" class="gov.fjc.fis.entity.Branch">
+            <loader id="branchesDl" readOnly="true"/>
+        </collection>
+    </data>
+    <facets>
+        <settings auto="true"/>
+        <dataLoadCoordinator auto="true"/>
+        <urlQueryParameters>
+            <pagination component="pagination"/>
+        </urlQueryParameters>
+    </facets>
+    <actions>
+        <action id="showBfyAction"/>
+        <action id="selectAction" type="lookup_select"/>
+        <action id="discardAction" type="lookup_discard"/>
+    </actions>
+    <layout>
+        <details id="searchForm" summaryText="Search and Filter" themeNames="filled" opened="true">
+            <vbox>
+                <hbox id="branchBox" width="100%" alignItems="CENTER">
+                    <button id="showBfyBtn" action="showBfyAction" width="170px"/>
+                    <span text="ED, RED, OBBBA"/>
+                    <span text="Branch"/>
+                    <entityComboBox id="branchSearchField" itemsContainer="branchesDc"
+                                    metaClass="fis_Branch" width="30em">
+                        <actions>
+                            <action id="clear" type="entity_clear" icon="vaadin:close-small"/>
+                        </actions>
+                    </entityComboBox>
+
+                </hbox>
+                <hbox width="100%" alignItems="CENTER">
+                    <span text="Title"/>
+                    <textField id="programTitleSearch" width="15em" clearButtonVisible="true" datatype="string"/>
+                    <span text="Leader/Support"/>
+                    <textField id="programContactSearch" width="15em" clearButtonVisible="true" datatype="string"/>
+                </hbox>
+            </vbox>
+        </details>
+        <hbox id="buttonsPanel" wrap="true" width="100%">
+            <startSlot>
+                <button id="createButton" action="apesDataGrid.createAction"/>
+                <button id="editButton" action="apesDataGrid.editAction"/>
+                <button id="excelExportButton" action="apesDataGrid.excelExportAction"/>
+                <button id="removeButton" action="apesDataGrid.removeAction"/>
+                <gridColumnVisibility dataGrid="apesDataGrid" icon="COG"/>
+            </startSlot>
+            <endSlot>
+                <simplePagination id="pagination" dataLoader="apesDl" autoLoad="true" itemsPerPageDefaultValue="250"
+                                  itemsPerPageVisible="true" itemsPerPageItems="250,500,1000"/>
+            </endSlot>
+        </hbox>
+        <dataGrid id="apesDataGrid"
+                  width="100%"
+                  minHeight="20em"
+                  dataContainer="apesDc"
+                  columnReorderingAllowed="true">
+            <actions>
+                <action id="createAction" type="list_create"/>
+                <action id="editAction" type="list_edit"/>
+                <action id="excelExportAction" type="grdexp_excelExport"/>
+                <action id="removeAction" type="list_remove"/>
+            </actions>
+            <columns resizable="true">
+                <column property="division.appropriation.budgetFiscalYear" header="FY" width="75px"/>
+                <column property="activity.activityNumber" header="Proj. #" textAlign="CENTER"/>
+                <column property="title" width="550px"/>
+                <column property="startDate" textAlign="END" width="120px" header="Start Date"/>
+                <column property="endDate" textAlign="END" width="120px" header="End Date"/>
+                <column property="duration" textAlign="CENTER" width="110px"/>
+                <column property="city" width="160px"/>
+                <column property="state" width="90px"/>
+                <column property="programLeader" width="190px"/>
+                <column property="programSupport" width="190px"/>
+                <column property="numberParticipants" header="# Part" textAlign="END" width="90px"/>
+                <column property="numberFaculty" header="# Faculty" textAlign="END" width="110px"/>
+                <column property="apeTotal" header="Total cost" textAlign="END" width="120px">
+                    <numberRenderer numberFormat="#,##0"/>
+                </column>
+            </columns>
+        </dataGrid>
+        <hbox id="lookupActions" visible="false">
+            <button id="selectButton" action="selectAction"/>
+            <button id="discardButton" action="discardAction"/>
+        </hbox>
+    </layout>
+</view>
