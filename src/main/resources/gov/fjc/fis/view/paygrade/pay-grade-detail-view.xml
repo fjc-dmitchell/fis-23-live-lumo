@@ -35,7 +35,7 @@
                     <textField id="descrshortField" property="descrshort"/>
                 </formLayout>
             </vbox>
-            <h4 text="msg://gov.fjc.fis.entity/PayGrade.rates"/>
+            <h4 text="msg://gov.fjc.fis.entity.personnel/PayGrade.rates"/>
             <hbox id="buttonsPanel" classNames="buttons-panel">
                 <button action="ratesDataGrid.create"/>
                 <button action="ratesDataGrid.edit"/>
